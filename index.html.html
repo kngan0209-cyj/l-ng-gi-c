@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện Trí Nhớ: Công Thức Lượng Giác 11</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f3f4f6; --text: #1f2937; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 20px; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); max-width: 600px; width: 100%; text-align: center; }
+        .progress { font-size: 0.9em; color: #6b7280; margin-bottom: 15px; font-weight: bold; }
+        .formula { font-size: 1.4em; margin: 30px 0; padding: 20px; background: #fafafa; border-radius: 8px; border: 1px solid #e5e7eb; min-height: 60px; display: flex; align-items: center; justify-content: center; }
+        .btn-group { display: flex; gap: 15px; justify-content: center; }
+        button { flex: 1; padding: 12px 24px; font-size: 1.1em; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; transition: transform 0.1s, opacity 0.2s; }
+        button:active { transform: scale(0.98); }
+        .btn-true { background: #10b981; color: white; }
+        .btn-false { background: #ef4444; color: white; }
+        .btn-restart { background: var(--primary); color: white; margin-top: 20px; width: 100%; }
+        .feedback { margin-top: 15px; font-weight: bold; height: 24px; }
+        .correct { color: #10b981; }
+        .wrong { color: #ef4444; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div id="quiz-screen">
+        <div class="progress" id="progress">Câu 1 / 30</div>
+        <p>Công thức sau đây <b>ĐÚNG</b> hay <b>SAI</b>?</p>
+        <div class="formula" id="formula-box"></div>
+        <div class="btn-group">
+            <button class="btn-true" onclick="checkAnswer(true)">ĐÚNG</button>
+            <button class="btn-false" onclick="checkAnswer(false)">SAI</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2>KẾT QUẢ RÈN LUYỆN</h2>
+        <p style="font-size: 1.5em; font-weight: bold;" id="score-text"></p>
+        <p id="eval-text"></p>
+        <button class="btn-restart" onclick="startQuiz()">Chơi lại</button>
+    </div>
+</div>
+
+<script>
+const originalQuestions = [
+    { text: "\\sin^2 x + \\cos^2 x = 1", correct: true },
+    { text: "1 + \\tan^2 x = \\frac{1}{\\sin^2 x}", correct: false },
+    { text: "1 + \\cot^2 x = \\frac{1}{\\sin^2 x}", correct: true },
+    { text: "\\tan x \\cdot \\cot x = 1", correct: true },
+    { text: "\\sin(a+b) = \\sin a \\cos b + \\cos a \\sin b", correct: true },
+    { text: "\\sin(a-b) = \\sin a \\cos b + \\cos a \\sin b", correct: false },
+    { text: "\\cos(a+b) = \\cos a \\cos b - \\sin a \\sin b", correct: true },
+    { text: "\\cos(a-b) = \\cos a \\cos b - \\sin a \\sin b", correct: false },
+    { text: "\\tan(a+b) = \\frac{\\tan a + \\tan b}{1 - \\tan a \\tan b}", correct: true },
+    { text: "\\tan(a-b) = \\frac{\\tan a - \\tan b}{1 + \\tan a \\tan b}", correct: true },
+    { text: "\\sin 2x = 2\\sin x \\cos x", correct: true },
+    { text: "\\cos 2x = \\cos^2 x + \\sin^2 x", correct: false },
+    { text: "\\cos 2x = 2\\cos^2 x - 1", correct: true },
+    { text: "\\cos 2x = 1 - 2\\sin^2 x", correct: true },
+    { text: "\\tan 2x = \\frac{2\\tan x}{1 + \\tan^2 x}", correct: false },
+    { text: "\\cos^2 x = \\frac{1 + \\cos 2x}{2}", correct: true },
+    { text: "\\sin^2 x = \\frac{1 + \\cos 2x}{2}", correct: false },
+    { text: "\\sin a \\cos b = \\frac{1}{2}[\\sin(a-b) + \\sin(a+b)]", correct: true },
+    { text: "\\cos a \\cos b = \\frac{1}{2}[\\cos(a-b) - \\cos(a+b)]", correct: false },
+    { text: "\\sin a \\sin b = \\frac{1}{2}[\\cos(a-b) - \\cos(a+b)]", correct: true },
+    { text: "\\cos x + \\cos y = 2\\cos\\frac{x+y}{2}\\cos\\frac{x-y}{2}", correct: true },
+    { text: "\\cos x - \\cos y = 2\\sin\\frac{x+y}{2}\\sin\\frac{x-y}{2}", correct: false },
+    { text: "\\sin x + \\sin y = 2\\sin\\frac{x+y}{2}\\cos\\frac{x-y}{2}", correct: true },
+    { text: "\\sin x - \\sin y = 2\\cos\\frac{x+y}{2}\\sin\\frac{x-y}{2}", correct: true },
+    { text: "\\sin(-x) = \\sin x", correct: false },
+    { text: "\\cos(-x) = \\cos x", correct: true },
+    { text: "\\sin(\\pi - x) = \\sin x", correct: true },
+    { text: "\\cos(\\pi - x) = \\cos x", correct: false },
+    { text: "\\sin\\left(\\frac{\\pi}{2} - x\\right) = \\cos x", correct: true },
+    { text: "\\cos\\left(\\frac{\\pi}{2} - x\\right) = -\\sin x", correct: false }
+];
+
+let questions = [];
+let currentIndex = 0;
+let score = 0;
+
+function shuffle(array) {
+    return array.sort(() => Math.random() - 0.5);
+}
+
+function startQuiz() {
+    questions = shuffle([...originalQuestions]);
+    currentIndex = 0;
+    score = 0;
+    document.getElementById('quiz-screen').classList.remove('hidden');
+    document.getElementById('result-screen').classList.add('hidden');
+    showQuestion();
+}
+
+function showQuestion() {
+    document.getElementById('feedback').innerText = '';
+    document.getElementById('progress').innerText = `Câu ${currentIndex + 1} / ${questions.length}`;
+    const box = document.getElementById('formula-box');
+    box.innerHTML = `\\[${questions[currentIndex].text}\\]`;
+    MathJax.typesetPromise([box]);
+}
+
+function checkAnswer(userAnswer) {
+    const isCorrect = userAnswer === questions[currentIndex].correct;
+    const feedback = document.getElementById('feedback');
+    
+    if (isCorrect) {
+        score++;
+        feedback.className = 'feedback correct';
+        feedback.innerText = 'Chính xác!';
+    } else {
+        feedback.className = 'feedback wrong';
+        feedback.innerText = 'Sai rồi!';
+    }
+
+    setTimeout(() => {
+        currentIndex++;
+        if (currentIndex < questions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }, 800);
+}
+
+function showResult() {
+    document.getElementById('quiz-screen').classList.add('hidden');
+    document.getElementById('result-screen').classList.remove('hidden');
+    document.getElementById('score-text').innerText = `${score} / ${questions.length} câu`;
+    
+    let eval = "Cần luyện tập thêm nhiều!";
+    if (score >= 28) eval = "Xuất sắc! Trí nhớ dài hạn cực tốt!";
+    else if (score >= 22) eval = "Khá tốt! Bạn đã thuộc hầu hết công thức.";
+    document.getElementById('eval-text').innerText = eval;
+}
+
+startQuiz();
+</script>
+</body>
+</html>
